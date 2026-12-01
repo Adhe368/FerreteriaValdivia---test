@@ -72,8 +72,6 @@ CREATE TABLE IF NOT EXISTS `Productos` (
     `PrecioVenta` decimal(18,2) NOT NULL,
     `StockMinimo` int NOT NULL,
     `StockActual` int NOT NULL,
-    `CantidadVendida` int NOT NULL,
-    `CantidadVenta` int NOT NULL,
     `id_Categoria` int NULL,
     `id_Proveedor` int NULL,
     PRIMARY KEY (`CodigoProducto`),
@@ -89,8 +87,6 @@ CREATE TABLE IF NOT EXISTS `Productos` (
 CREATE TABLE IF NOT EXISTS `Venta` (
     `id_Venta` int NOT NULL AUTO_INCREMENT,
     `Fecha` datetime(6) NOT NULL,
-    `Hora` time(6) NOT NULL,
-    `Total` decimal(18,2) NOT NULL,
     `id_Cliente` int NOT NULL,
     `id_Empleado` int NOT NULL,
     `id_Caja` int NOT NULL,
@@ -112,7 +108,6 @@ CREATE TABLE IF NOT EXISTS `DetalleVenta` (
     `id_Producto` varchar(50) NOT NULL,
     `Cantidad` int NOT NULL,
     `Precio_Unitario` decimal(18,2) NOT NULL,
-    `Subtotal` decimal(18,2) NOT NULL,
     PRIMARY KEY (`id_DetalleVenta`),
     CONSTRAINT `FK_DetalleVenta_Productos_id_Producto`
         FOREIGN KEY (`id_Producto`) REFERENCES `Productos` (`CodigoProducto`)
@@ -126,8 +121,7 @@ CREATE TABLE IF NOT EXISTS `Pago` (
     `id_Pago` int NOT NULL AUTO_INCREMENT,
     `Monto` decimal(18,2) NOT NULL,
     `MetodoPago` varchar(50) NOT NULL,
-    `Fecha` date NOT NULL,
-    `Hora` time(6) NOT NULL,
+    `Fecha` datetime(6) NOT NULL,
     `id_Venta` int NOT NULL,
     PRIMARY KEY (`id_Pago`),
     CONSTRAINT `FK_Pago_Venta_id_Venta`

@@ -20,7 +20,7 @@ namespace FerreteriaValdivia.Controllers
             var ferreteriaContext = _context.DetalleVentas
                 .Include(d => d.Producto)
                 .Include(d => d.Venta);
-                
+
             return View(await ferreteriaContext.ToListAsync());
         }
 
@@ -139,11 +139,11 @@ namespace FerreteriaValdivia.Controllers
 
             // Obtiene el detalle con la mayor cantidad de unidades vendidas
             var detalleTop = detalles.OrderByDescending(d => d.Cantidad).FirstOrDefault();
-            
+
             // Métricas y estadísticas adicionales
             ViewBag.TotalRegistros = detalles.Count;
             ViewBag.SumaTotalUnidades = detalles.Sum(d => d.Cantidad);
-            ViewBag.IngresoTotalDetalles = detalles.Sum(d => d.Subtotal);
+            ViewBag.IngresoTotalDetalles = detalles.Sum(d => d.Cantidad * d.PrecioUnitario);
 
             return View(detalleTop);
         }

@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Reporte y Analítica de Detalle de Ventas";
+    decimal subtotalCalculado = Model != null ? Model.Cantidad * Model.PrecioUnitario : 0m;
 }
 
 <div class="container mt-4">
@@ -44,7 +45,7 @@
                     </div>
                     <div class="col-md-3">
                         <p class="text-muted mb-1">Subtotal Generado</p>
-                        <h5 class="fw-semibold text-success">@Model.Subtotal.ToString("N2") Bs</h5>
+                        <h5 class="fw-semibold text-success">@subtotalCalculado.ToString("N2") Bs</h5>
                     </div>
                 </div>
             </div>

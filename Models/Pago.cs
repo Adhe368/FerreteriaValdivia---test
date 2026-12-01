@@ -23,10 +23,6 @@ namespace FerreteriaValdivia.Models
         public DateTime Fecha { get; set; }
 
         [Required]
-        [Column("Hora")]
-        public TimeSpan Hora { get; set; }
-
-        [Required]
         [Column("id_Venta")]
         public int id_Venta { get; set; }
 

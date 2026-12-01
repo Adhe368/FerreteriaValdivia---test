@@ -28,8 +28,7 @@
                         <th>Código Venta</th>
                         <th>Monto</th>
                         <th>Método</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
+                        <th>Fecha y Hora</th>
                         <th class="text-end pe-4">Acciones</th>
                     </tr>
                 </thead>
@@ -44,8 +43,7 @@
                                 <td>
                                     <span class="badge bg-light text-dark border px-2 py-1">@item.MetodoPago</span>
                                 </td>
-                                <td>@item.Fecha</td>
-                                <td>@item.Hora</td>
+                                <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
                                 <td class="text-end pe-4">
                                     <a asp-action="Edit" asp-route-id="@item.id_Pago" class="btn btn-sm btn-outline-primary px-3 rounded-pill">Editar</a>
                                     <a asp-action="Eliminar" asp-route-id="@item.id_Pago" class="btn btn-sm btn-outline-danger px-3 rounded-pill ms-1">Eliminar</a>
@@ -56,7 +54,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">No hay pagos registrados todavía.</td>
+                            <td colspan="6" class="text-center text-muted py-4">No hay pagos registrados todavía.</td>
                         </tr>
                     }
                 </tbody>

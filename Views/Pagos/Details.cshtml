@@ -24,6 +24,9 @@
 
                         <dt class="col-sm-4 text-muted">Método de Pago:</dt>
                         <dd class="col-sm-8 fw-semibold">@Model.MetodoPago</dd>
+
+                        <dt class="col-sm-4 text-muted">Fecha y Hora:</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
                     </dl>
                     <div class="d-flex justify-content-between mt-4">
                         <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Volver</a>

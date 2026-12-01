@@ -53,6 +53,11 @@ namespace FerreteriaValdivia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(Pago pago)
         {
+            if (pago.Fecha == default)
+            {
+                pago.Fecha = DateTime.Now;
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(pago);

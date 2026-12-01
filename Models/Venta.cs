@@ -14,14 +14,6 @@ namespace FerreteriaValdivia.Models
         [Column("Fecha")]
         public DateTime Fecha { get; set; } = DateTime.Now;
 
-        [Required]
-        [Column("Hora")]
-        public TimeSpan Hora { get; set; } = DateTime.Now.TimeOfDay;
-
-        [Required]
-        [Column("Total", TypeName = "decimal(18,2)")]
-        public decimal Total { get; set; }
-
         [Column("id_Cliente")]
         public int id_Cliente { get; set; }
 

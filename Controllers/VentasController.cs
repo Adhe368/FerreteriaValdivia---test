@@ -36,10 +36,10 @@ namespace FerreteriaValdivia.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(Venta venta)
         {
-            // Asignación automática de la hora actual si viene vacía para evitar restricciones de SQLite
-            if (venta.Hora == default)
+            // Fecha ya es DateTime y guarda fecha y hora juntas
+            if (venta.Fecha == default)
             {
-                venta.Hora = DateTime.Now.TimeOfDay;
+                venta.Fecha = DateTime.Now;
             }
 
             if (ModelState.IsValid)
@@ -113,7 +113,7 @@ namespace FerreteriaValdivia.Controllers
                 .Include(v => v.Empleado)
                 .Include(v => v.Caja)
                 .FirstOrDefaultAsync(m => m.id_Venta == id);
-            
+
             if (venta == null)
             {
                 return NotFound();
@@ -133,32 +133,42 @@ namespace FerreteriaValdivia.Controllers
                 _context.Ventas.Remove(venta);
                 await _context.SaveChangesAsync();
             }
-            
+
             return RedirectToAction(nameof(Index));
         }
 
         // GET: Ventas/Reporte
         public async Task<IActionResult> Reporte()
         {
-            var ventas = await _context.Ventas
+            var ventasConDetalles = await _context.Ventas
                 .Include(v => v.Cliente)
                 .Include(v => v.Empleado)
                 .Include(v => v.Caja)
+                .Select(v => new
+                {
+                    Venta = v,
+                    TotalCalculado = _context.DetalleVentas
+                        .Where(d => d.id_Venta == v.id_Venta)
+                        .Sum(d => (decimal?)(d.Cantidad * d.PrecioUnitario)) ?? 0m
+                })
                 .ToListAsync();
 
-            if (ventas == null || !ventas.Any())
+            if (!ventasConDetalles.Any())
             {
                 ViewBag.Mensaje = "No hay ventas registradas para generar analíticas.";
                 return View(null);
             }
 
-            // Obtiene la venta con el monto total más alto
-            var ventaTop = ventas.OrderByDescending(v => v.Total).FirstOrDefault();
-            
-            // Estadísticas adicionales
-            ViewBag.TotalVentas = ventas.Count;
-            ViewBag.MontoTotalGeneral = ventas.Sum(v => v.Total);
-            ViewBag.PromedioVentas = ventas.Average(v => v.Total);
+            // Obtiene la venta con el monto total calculado más alto
+            var ventaTop = ventasConDetalles
+                .OrderByDescending(x => x.TotalCalculado)
+                .Select(x => x.Venta)
+                .FirstOrDefault();
+
+            // Estadísticas adicionales calculadas desde DetalleVenta
+            ViewBag.TotalVentas = ventasConDetalles.Count;
+            ViewBag.MontoTotalGeneral = ventasConDetalles.Sum(x => x.TotalCalculado);
+            ViewBag.PromedioVentas = ventasConDetalles.Average(x => x.TotalCalculado);
 
             return View(ventaTop);
         }

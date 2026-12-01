@@ -27,8 +27,6 @@
                         <th>Precio Venta</th>
                         <th>Stock Mín.</th>
                         <th>Stock Actual</th>
-                        <!-- Nuevas columnas añadidas -->
-                        <th>Cant. Venta</th>
                         <th>Categoría</th>
                         <th>Proveedor</th>
                         <th>Estado</th>
@@ -46,8 +44,6 @@
                                 <td class="fw-semibold text-success">Bs. @item.PrecioVenta.ToString("N2")</td>
                                 <td>@item.StockMinimo</td>
                                 <td class="fw-bold">@item.StockActual</td>
-                                <!-- Valores de las nuevas columnas -->
-                                <td>@item.CantidadVenta</td>
                                 <td>@CodigosFerreteria.Categoria(item.IdCategoria ?? 0)</td>
                                 <td>@CodigosFerreteria.Proveedor(item.IdProveedor ?? 0)</td>
                                 <td>
@@ -70,7 +66,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="10" class="text-center py-4 text-muted">No hay productos registrados en el inventario.</td>
+                            <td colspan="9" class="text-center py-4 text-muted">No hay productos registrados en el inventario.</td>
                         </tr>
                     }
                 </tbody>

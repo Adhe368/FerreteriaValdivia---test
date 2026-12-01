@@ -31,9 +31,5 @@ namespace FerreteriaValdivia.Models
         [Required]
         [Column("Precio_Unitario", TypeName = "decimal(18,2)")]
         public decimal PrecioUnitario { get; set; }
-
-        [Required]
-        [Column("Subtotal", TypeName = "decimal(18,2)")]
-        public decimal Subtotal { get; set; }
     }
 }

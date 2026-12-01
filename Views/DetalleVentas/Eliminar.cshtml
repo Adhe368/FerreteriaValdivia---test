@@ -29,8 +29,11 @@
                         <dt class="col-sm-4 text-muted">Cantidad:</dt>
                         <dd class="col-sm-8 fw-semibold">@Model.Cantidad</dd>
 
+                        <dt class="col-sm-4 text-muted">Precio Unitario:</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.PrecioUnitario.ToString("N2") Bs</dd>
+
                         <dt class="col-sm-4 text-muted">Subtotal:</dt>
-                        <dd class="col-sm-8 fw-semibold text-success">@Model.Subtotal.ToString("N2") Bs</dd>
+                        <dd class="col-sm-8 fw-semibold text-success">@((Model.Cantidad * Model.PrecioUnitario).ToString("N2")) Bs</dd>
                     </dl>
 
                     <form asp-action="Eliminar" method="post">

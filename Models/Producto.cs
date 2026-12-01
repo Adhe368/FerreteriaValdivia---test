@@ -25,12 +25,6 @@ namespace FerreteriaValdivia.Models
         [Column("StockActual")]
         public int StockActual { get; set; }
 
-        [Column("CantidadVendida")]
-        public int CantidadVendida { get; set; }
-
-        [Column("CantidadVenta")]
-        public int CantidadVenta { get; set; }
-
         [Column("id_Categoria")]
         public int? IdCategoria { get; set; }
 

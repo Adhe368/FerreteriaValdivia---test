@@ -15,14 +15,8 @@
             <dt class="col-sm-4 fw-bold">Código Venta:</dt>
             <dd class="col-sm-8">@CodigosFerreteria.Venta(Model.id_Venta)</dd>
 
-            <dt class="col-sm-4 fw-bold">Fecha:</dt>
-            <dd class="col-sm-8">@Model.Fecha.ToString("dd/MM/yyyy")</dd>
-
-            <dt class="col-sm-4 fw-bold">Hora:</dt>
-            <dd class="col-sm-8">@Model.Hora</dd>
-
-            <dt class="col-sm-4 fw-bold">Total:</dt>
-            <dd class="col-sm-8 text-success fw-bold">Bs. @Model.Total</dd>
+            <dt class="col-sm-4 fw-bold">Fecha y Hora:</dt>
+            <dd class="col-sm-8">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
         </dl>
         
         <form asp-action="Eliminar" method="post">

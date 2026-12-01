@@ -23,9 +23,7 @@
                 <thead class="table-dark">
                     <tr>
                         <th class="ps-4">Código Venta</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Total</th>
+                        <th>Fecha y Hora</th>
                         <th>Cliente</th>
                         <th>Empleado</th>
                         <th>Caja</th>
@@ -38,9 +36,7 @@
                         @foreach (var item in Model) {
                             <tr>
                                 <td class="ps-4 fw-semibold text-dark">@CodigosFerreteria.Venta(item.id_Venta)</td>
-                                <td>@item.Fecha.ToShortDateString()</td>
-                                <td>@item.Hora</td>
-                                <td class="fw-bold text-success">@item.Total.ToString("N2") Bs</td>
+                                <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
                                 <td>
                                     <span class="fw-semibold">@CodigosFerreteria.Cliente(item.id_Cliente)</span>
                                     <span class="text-muted">· @(item.Cliente?.Nombre ?? "Cliente General")</span>
@@ -60,7 +56,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">No hay ventas registradas todavía.</td>
+                            <td colspan="6" class="text-center text-muted py-4">No hay ventas registradas todavía.</td>
                         </tr>
                     }
                 </tbody>

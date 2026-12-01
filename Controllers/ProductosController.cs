@@ -23,8 +23,22 @@ namespace FerreteriaValdivia.Controllers
         // GET: Productos/MasVendido
         public async Task<IActionResult> MasVendido()
         {
-            var productoTop = await _context.Productos
-                .OrderByDescending(p => p.CantidadVendida)
+            var productoTop = await _context.DetalleVentas
+                .Include(d => d.Producto)
+                .Where(d => d.Producto != null && !string.IsNullOrWhiteSpace(d.Producto.CodigoProducto))
+                .GroupBy(d => d.Producto!.CodigoProducto)
+                .Select(g => new
+                {
+                    CodigoProducto = g.Key,
+                    TotalVendido = g.Sum(d => d.Cantidad)
+                })
+                .OrderByDescending(x => x.TotalVendido)
+                .Join(
+                    _context.Productos,
+                    v => v.CodigoProducto,
+                    p => p.CodigoProducto,
+                    (v, p) => p
+                )
                 .FirstOrDefaultAsync();
 
             return View(productoTop);
@@ -39,13 +53,13 @@ namespace FerreteriaValdivia.Controllers
         // POST: Productos/Crear
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear([Bind("CodigoProducto,Nombre,PrecioVenta,StockMinimo,StockActual,CantidadVendida,IdCategoria,IdProveedor")] Producto producto)
+        public async Task<IActionResult> Crear([Bind("CodigoProducto,Nombre,PrecioVenta,StockMinimo,StockActual,IdCategoria,IdProveedor")] Producto producto)
         {
             if (ModelState.IsValid)
             {
                 _context.Productos.Add(producto);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));  
+                return RedirectToAction(nameof(Index));
             }
             return View(producto);
         }
@@ -69,7 +83,7 @@ namespace FerreteriaValdivia.Controllers
         // POST: Productos/Editar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Editar(string id, [Bind("CodigoProducto,Nombre,PrecioVenta,StockMinimo,StockActual,CantidadVendida,IdCategoria,IdProveedor")] Producto producto)
+        public async Task<IActionResult> Editar(string id, [Bind("CodigoProducto,Nombre,PrecioVenta,StockMinimo,StockActual,IdCategoria,IdProveedor")] Producto producto)
         {
             if (id != producto.CodigoProducto)
             {
@@ -128,7 +142,7 @@ namespace FerreteriaValdivia.Controllers
                 _context.Productos.Remove(producto);
                 await _context.SaveChangesAsync();
             }
-            
+
             return RedirectToAction(nameof(Index));
         }
 

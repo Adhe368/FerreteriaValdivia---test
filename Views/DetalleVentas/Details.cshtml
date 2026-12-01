@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Detalles del Ítem";
+    decimal subtotalCalculado = Model.Cantidad * Model.PrecioUnitario;
 }
 
 <div class="container mt-4">
@@ -28,8 +29,11 @@
                         <dt class="col-sm-4 text-muted">Cantidad:</dt>
                         <dd class="col-sm-8 fw-semibold">@Model.Cantidad</dd>
 
+                        <dt class="col-sm-4 text-muted">Precio Unitario:</dt>
+                        <dd class="col-sm-8 fw-semibold">@Model.PrecioUnitario.ToString("N2") Bs</dd>
+
                         <dt class="col-sm-4 text-muted">Subtotal:</dt>
-                        <dd class="col-sm-8 fw-semibold text-success">@Model.Subtotal.ToString("N2") Bs</dd>
+                        <dd class="col-sm-8 fw-semibold text-success">@subtotalCalculado.ToString("N2") Bs</dd>
                     </dl>
                     <div class="d-flex justify-content-between mt-4">
                         <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Volver</a>

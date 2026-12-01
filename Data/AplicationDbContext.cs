@@ -44,7 +44,6 @@ namespace FerreteriaValdivia.Data
                 entity.Property(e => e.PrecioVenta).HasColumnName("PrecioVenta");
                 entity.Property(e => e.StockMinimo).HasColumnName("StockMinimo");
                 entity.Property(e => e.StockActual).HasColumnName("StockActual");
-                entity.Property(e => e.CantidadVendida).HasColumnName("CantidadVendida");
                 entity.Property(e => e.IdCategoria).HasColumnName("id_Categoria");
                 entity.Property(e => e.IdProveedor).HasColumnName("id_Proveedor");
             });

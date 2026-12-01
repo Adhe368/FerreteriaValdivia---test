@@ -56,8 +56,8 @@
         <div class="col-md-6 mb-3">
             <div class="card border-0 shadow-sm rounded-4 p-4 border-start border-success border-4">
                 <span class="text-uppercase text-muted small fw-bold">Flujo Financiero</span>
-                <h3 class="fw-bold text-success mt-2">@ViewBag.MontoTotal.ToString("N2") Bs</h3>
-                <p class="text-muted small mb-0">Total Recaudado en @ViewBag.TotalPagos Transacciones</p>
+                <h3 class="fw-bold text-success mt-2">@(((decimal?)ViewBag.MontoTotal ?? 0m).ToString("N2")) Bs</h3>
+                <p class="text-muted small mb-0">Total Recaudado en @(ViewBag.TotalPagos ?? 0) Transacciones</p>
             </div>
         </div>
     </div>

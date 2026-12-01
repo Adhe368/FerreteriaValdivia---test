@@ -42,17 +42,10 @@
                             <span asp-validation-for="MetodoPago" class="text-danger"></span>
                         </div>
 
-                        <!-- NUEVOS CAMPOS DE FECHA Y HORA -->
                         <div class="mb-3">
-                            <label asp-for="Fecha" class="form-label fw-semibold">Fecha</label>
-                            <input asp-for="Fecha" class="form-control rounded-3" type="date" />
+                            <label asp-for="Fecha" class="form-label fw-semibold">Fecha y Hora</label>
+                            <input asp-for="Fecha" class="form-control rounded-3" type="datetime-local" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                             <span asp-validation-for="Fecha" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Hora" class="form-label fw-semibold">Hora</label>
-                            <input asp-for="Hora" class="form-control rounded-3" type="time" />
-                            <span asp-validation-for="Hora" class="text-danger"></span>
                         </div>
 
                         <div class="d-flex justify-content-between mt-4">
