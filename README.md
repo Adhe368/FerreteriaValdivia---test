@@ -177,3 +177,6 @@ dotnet build
 * **Error de clave foránea al crear registros:** Asegúrate de haber creado previamente los registros padres requeridos (por ejemplo, `Empleado` antes de `Caja`, y `Cliente`, `Empleado` y `Caja` antes de `Venta`).
 
 ```
+
+
+dotnet add package MySqlConnector descargar
