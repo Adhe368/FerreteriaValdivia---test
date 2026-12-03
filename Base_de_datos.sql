@@ -133,3 +133,188 @@ INSERT IGNORE INTO FerreteriaValdivia.__EFMigrationsHistory (`MigrationId`, `Pro
 VALUES ('20261123173928_InitialMariaDb', '9.0.0');
 
 COMMIT;
+
+USE FerreteriaValdivia;
+
+DELIMITER $$
+
+-- ==========================================
+-- TRIGGERS (ÚNICA VEZ)
+-- ==========================================
+
+DROP TRIGGER IF EXISTS `trg_validar_stock_antes_venta`$$
+CREATE TRIGGER `trg_validar_stock_antes_venta`
+BEFORE INSERT ON `DetalleVenta`
+FOR EACH ROW
+BEGIN
+    DECLARE v_stock_actual INT;
+
+    SELECT `StockActual`
+    INTO v_stock_actual
+    FROM `Productos`
+    WHERE `CodigoProducto` = NEW.`id_Producto`;
+
+    IF v_stock_actual IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Error: El producto especificado no existe.';
+    ELSEIF v_stock_actual < NEW.`Cantidad` THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Error: Stock insuficiente para realizar la venta.';
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_descontar_stock_despues_venta`$$
+CREATE TRIGGER `trg_descontar_stock_despues_venta`
+AFTER INSERT ON `DetalleVenta`
+FOR EACH ROW
+BEGIN
+    UPDATE `Productos`
+    SET `StockActual` = `StockActual` - NEW.`Cantidad`
+    WHERE `CodigoProducto` = NEW.`id_Producto`;
+END$$
+
+DROP TRIGGER IF EXISTS `trg_restaurar_stock_eliminar_detalle`$$
+CREATE TRIGGER `trg_restaurar_stock_eliminar_detalle`
+AFTER DELETE ON `DetalleVenta`
+FOR EACH ROW
+BEGIN
+    UPDATE `Productos`
+    SET `StockActual` = `StockActual` + OLD.`Cantidad`
+    WHERE `CodigoProducto` = OLD.`id_Producto`;
+END$$
+
+-- ==========================================
+-- PROCEDIMIENTOS ALMACENADOS (ÚNICA VEZ)
+-- ==========================================
+
+DROP PROCEDURE IF EXISTS `sp_RegistrarVentaCompleta`$$
+CREATE PROCEDURE `sp_RegistrarVentaCompleta`(
+    IN p_id_Cliente INT,
+    IN p_id_Empleado INT,
+    IN p_id_Caja INT,
+    IN p_id_Producto VARCHAR(50),
+    IN p_Cantidad INT,
+    IN p_Precio_Unitario DECIMAL(18,2),
+    IN p_MetodoPago VARCHAR(50),
+    IN p_Monto_Pago DECIMAL(18,2)
+)
+BEGIN
+    DECLARE v_id_Venta INT;
+    DECLARE v_Ahora DATETIME(6);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    SET v_Ahora = NOW(6);
+
+    START TRANSACTION;
+        INSERT INTO `Venta` (`Fecha`, `id_Cliente`, `id_Empleado`, `id_Caja`)
+        VALUES (v_Ahora, p_id_Cliente, p_id_Empleado, p_id_Caja);
+
+        SET v_id_Venta = LAST_INSERT_ID();
+
+        INSERT INTO `DetalleVenta` (`id_Venta`, `id_Producto`, `Cantidad`, `Precio_Unitario`)
+        VALUES (v_id_Venta, p_id_Producto, p_Cantidad, p_Precio_Unitario);
+
+        INSERT INTO `Pago` (`Monto`, `MetodoPago`, `Fecha`, `id_Venta`)
+        VALUES (p_Monto_Pago, p_MetodoPago, v_Ahora, v_id_Venta);
+    COMMIT;
+END$$
+
+DROP PROCEDURE IF EXISTS `sp_ProductosReposicion`$$
+CREATE PROCEDURE `sp_ProductosReposicion`()
+BEGIN
+    SELECT
+        p.`CodigoProducto`,
+        p.`Nombre_Producto`,
+        c.`Nombre_categoria` AS `Categoria`,
+        p.`StockActual`,
+        p.`StockMinimo`,
+        (p.`StockMinimo` - p.`StockActual`) AS `Faltante`
+    FROM `Productos` p
+    LEFT JOIN `Categoria` c ON p.`id_Categoria` = c.`id_Categoria`
+    WHERE p.`StockActual` <= p.`StockMinimo`
+    ORDER BY `Faltante` DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS `sp_EstadisticaMontosVenta`$$
+CREATE PROCEDURE `sp_EstadisticaMontosVenta`()
+BEGIN
+    SELECT
+        COUNT(*) AS `TotalDetalles`,
+        COALESCE(SUM(`Cantidad` * `Precio_Unitario`), 0) AS `RecaudacionTotal`,
+        COALESCE(AVG(`Cantidad` * `Precio_Unitario`), 0) AS `Media`,
+        COALESCE(MIN(`Cantidad` * `Precio_Unitario`), 0) AS `Minimo`,
+        COALESCE(MAX(`Cantidad` * `Precio_Unitario`), 0) AS `Maximo`,
+        COALESCE(MAX(`Cantidad` * `Precio_Unitario`) - MIN(`Cantidad` * `Precio_Unitario`), 0) AS `Rango`,
+        COALESCE(VAR_SAMP(`Cantidad` * `Precio_Unitario`), 0) AS `VarianzaMuestral`,
+        COALESCE(STDDEV_SAMP(`Cantidad` * `Precio_Unitario`), 0) AS `DesviacionEstandar`,
+        CASE
+            WHEN COALESCE(AVG(`Cantidad` * `Precio_Unitario`), 0) = 0 THEN 0
+            ELSE (COALESCE(STDDEV_SAMP(`Cantidad` * `Precio_Unitario`), 0) / AVG(`Cantidad` * `Precio_Unitario`)) * 100
+        END AS `CoeficienteVariacion`
+    FROM `DetalleVenta`;
+END$$
+
+DROP PROCEDURE IF EXISTS `sp_FrecuenciaCategorias`$$
+CREATE PROCEDURE `sp_FrecuenciaCategorias`()
+BEGIN
+    DECLARE v_total INT;
+    SELECT COUNT(*) INTO v_total FROM `DetalleVenta`;
+
+    SELECT
+        COALESCE(c.`Nombre_categoria`, 'Sin categoría') AS `Categoria`,
+        COUNT(dv.`id_DetalleVenta`) AS `fi`,
+        CASE WHEN v_total = 0 THEN 0 ELSE ROUND(COUNT(dv.`id_DetalleVenta`) / v_total, 4) END AS `hi`,
+        CASE WHEN v_total = 0 THEN 0 ELSE ROUND((COUNT(dv.`id_DetalleVenta`) / v_total) * 100, 2) END AS `Porcentaje`
+    FROM `DetalleVenta` dv
+    INNER JOIN `Productos` p ON dv.`id_Producto` = p.`CodigoProducto`
+    LEFT JOIN `Categoria` c ON p.`id_Categoria` = c.`id_Categoria`
+    GROUP BY c.`id_Categoria`, c.`Nombre_categoria`
+    ORDER BY `fi` DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS `sp_Est_FrecuenciaPagos`$$
+CREATE PROCEDURE `sp_Est_FrecuenciaPagos`()
+BEGIN
+    DECLARE v_total INT DEFAULT 0;
+    SELECT COUNT(*) INTO v_total FROM `Pago`;
+
+    SELECT
+        `MetodoPago`,
+        COUNT(*) AS `fi`,
+        CASE WHEN v_total = 0 THEN 0 ELSE ROUND(COUNT(*) / v_total, 4) END AS `hi`,
+        CASE WHEN v_total = 0 THEN 0 ELSE ROUND((COUNT(*) / v_total) * 100, 2) END AS `Porcentaje`,
+        COALESCE(SUM(`Monto`), 0) AS `TotalBs`,
+        COALESCE(AVG(`Monto`), 0) AS `PromedioBs`
+    FROM `Pago`
+    GROUP BY `MetodoPago`
+    ORDER BY `fi` DESC;
+END$$
+
+DROP PROCEDURE IF EXISTS `sp_Est_RecaudacionDiaria`$$
+CREATE PROCEDURE `sp_Est_RecaudacionDiaria`()
+BEGIN
+    SELECT
+        DATE(`Fecha`) AS `Dia`,
+        SUM(`Monto`) AS `RecaudacionDia`
+    FROM `Pago`
+    GROUP BY DATE(`Fecha`)
+    ORDER BY `Dia` ASC;
+END$$
+
+DROP PROCEDURE IF EXISTS `sp_Est_DemandaPorHora`$$
+CREATE PROCEDURE `sp_Est_DemandaPorHora`()
+BEGIN
+    SELECT
+        HOUR(v.`Fecha`) AS `Hora`,
+        COUNT(DISTINCT v.`id_Venta`) AS `TotalVentasHora`
+    FROM `Venta` v
+    GROUP BY HOUR(v.`Fecha`)
+    ORDER BY `Hora` ASC;
+END$$
+
+DELIMITER ;

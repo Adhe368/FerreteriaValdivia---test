@@ -1,0 +1,266 @@
+@model FerreteriaValdivia.Models.EstadisticaViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Análisis Estadístico - Ferretería Valdivia";
+
+    var catLabels = Model.FrecuenciasCategoria.Select(x => x.Categoria).ToList();
+    var catPct = Model.FrecuenciasCategoria.Select(x => x.Porcentaje).ToList();
+
+    var pagoLabels = Model.FrecuenciasPago.Select(x => x.MetodoPago).ToList();
+    var pagoPct = Model.FrecuenciasPago.Select(x => x.Porcentaje).ToList();
+
+    var uniLabels = Model.FrecuenciasUnidades.Select(x => $"{x.Unidades} ud.").ToList();
+    var uniFi = Model.FrecuenciasUnidades.Select(x => x.Fi).ToList();
+
+    var boxLabels = new[] { "Mínimo", "Q1", "Mediana (Q2)", "Q3", "Máximo" };
+    var boxValores = new[] { Model.Minimo, Model.Q1, Model.Mediana, Model.Q3, Model.Maximo };
+
+    var poissonLabels = Model.SeriePoisson.Select(x => x.Etiqueta).ToList();
+    var poissonValores = Model.SeriePoisson.Select(x => x.Valor).ToList();
+
+    var normalLabels = Model.CurvaNormal.Select(x => x.Etiqueta).ToList();
+    var normalValores = Model.CurvaNormal.Select(x => x.Valor).ToList();
+}
+
+<div class="container py-4">
+    <h2 class="mb-1">Análisis Estadístico-Probabilístico (Datos Reales de la BD)</h2>
+    <p class="text-muted mb-4">
+        Registros reales: <strong>@Model.TotalDetalles</strong> detalles de venta |
+        <strong>@Model.TotalVentas</strong> ventas |
+        <strong>@Model.TotalPagos</strong> pagos
+    </p>
+
+    <form asp-action="Index" method="post" class="card card-body mb-4">
+        @Html.AntiForgeryToken()
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">Umbral C (Bs.)</label>
+                <input asp-for="UmbralMontoC" class="form-control" step="0.01" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Poisson k</label>
+                <input asp-for="KPoisson" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Poisson k mín (≥)</label>
+                <input asp-for="KMinPoisson" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Normal Y superior</label>
+                <input asp-for="ValorYSuperior" class="form-control" step="0.01" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Normal Y inferior</label>
+                <input asp-for="ValorYInferior" class="form-control" step="0.01" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Recalcular</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- 1. Frecuencias y Gráficas de Categorías, Pagos y Unidades -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>1. Distribuciones de Frecuencia y Gráficas Reales</strong></div>
+        <div class="card-body">
+            <p class="small text-muted">Ecuaciones: $h_i = \frac{f_i}{n}$, $\%\,_i = h_i \times 100$, $F_i = \sum f_j$</p>
+            <div class="row g-4 mb-3">
+                <div class="col-md-6">
+                    <h6>Categorías de Productos</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr><th>Categoría</th><th>fi</th><th>hi</th><th>%</th><th>Fi</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model.FrecuenciasCategoria)
+                        {
+                            <tr>
+                                <td>@item.Categoria</td>
+                                <td>@item.Fi</td>
+                                <td>@item.Hi</td>
+                                <td>@item.Porcentaje%</td>
+                                <td>@item.FiAcumulada</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                    <canvas id="graficaCategorias" height="170"></canvas>
+                </div>
+                <div class="col-md-6">
+                    <h6>Métodos de Pago</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr><th>Método</th><th>fi</th><th>hi</th><th>%</th><th>Total (Bs.)</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model.FrecuenciasPago)
+                        {
+                            <tr>
+                                <td>@item.MetodoPago</td>
+                                <td>@item.Fi</td>
+                                <td>@item.Hi</td>
+                                <td>@item.Porcentaje%</td>
+                                <td>@item.TotalBs.ToString("N2")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                    <canvas id="graficaPagos" height="170"></canvas>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Unidades por Detalle de Venta (Cantidad)</h6>
+                    <canvas id="graficaUnidades" height="140"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Estadística Descriptiva, Cuartiles, Dispersión y Gráfica de Posición -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>2. Estadística Descriptiva, Dispersión y Posición (Montos Reales en Bs.)</strong></div>
+        <div class="card-body">
+            <p class="small text-muted">
+                Ecuaciones: $\bar{x} = \frac{\sum x_i}{n}$, $s^2 = \frac{\sum (x_i - \bar{x})^2}{n-1}$, $s = \sqrt{s^2}$, $RIC = Q_3 - Q_1$, $CV = \frac{s}{\bar{x}} \times 100\%$
+            </p>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><strong>Recaudación Total:</strong> @Model.RecaudacionTotal.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Media ($\bar{x}$):</strong> @Model.Media.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Mediana ($Q_2$):</strong> @Model.Mediana.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Moda:</strong> @Model.Moda.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Mínimo / Máximo:</strong> @Model.Minimo.ToString("N2") / @Model.Maximo.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>Rango:</strong> @Model.Rango.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>$Q_1$ / $Q_3$:</strong> @Model.Q1.ToString("N2") / @Model.Q3.ToString("N2") Bs.</div>
+                <div class="col-md-3"><strong>RIC ($Q_3 - Q_1$):</strong> @Model.Ric.ToString("N2") Bs.</div>
+                <div class="col-md-4"><strong>Varianza Muestral ($s^2$):</strong> @Model.VarianzaMuestral.ToString("N2")</div>
+                <div class="col-md-4"><strong>Desviación Estándar ($s$):</strong> @Model.DesviacionEstandar.ToString("N2") Bs.</div>
+                <div class="col-md-4"><strong>Coef. Variación ($CV$):</strong> @Model.CoeficienteVariacion.ToString("N2")%</div>
+            </div>
+            <canvas id="graficaCuartiles" height="110"></canvas>
+        </div>
+    </div>
+
+    <!-- 3. Probabilidad Condicional y Unión -->
+    <div class="card mb-4">
+        <div class="card-header"><strong>3. Probabilidad Condicional y Unión de Eventos</strong></div>
+        <div class="card-body">
+            <p class="small text-muted">
+                Ecuaciones: $P(C \mid A) = \frac{P(C \cap A)}{P(A)}$, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$
+            </p>
+            <div class="row g-3">
+                <div class="col-md-4"><strong>Evento A (@Model.CategoriaEventoA):</strong> P(A) = @Model.ProbA</div>
+                <div class="col-md-4"><strong>Evento B (@Model.MetodoEventoB):</strong> P(B) = @Model.ProbB</div>
+                <div class="col-md-4"><strong>Evento C (Monto &gt; @Model.UmbralMontoC Bs.):</strong> P(C) = @Model.ProbC</div>
+                <div class="col-md-4"><strong>Condicional P(C | A):</strong> @Model.ProbCondicionalCDadaA (@((Model.ProbCondicionalCDadaA * 100).ToString("N2"))%)</div>
+                <div class="col-md-4"><strong>Unión P(A ∪ B):</strong> @Model.ProbUnionAB (@((Model.ProbUnionAB * 100).ToString("N2"))%)</div>
+                <div class="col-md-4"><strong>P(A ∩ B) vs P(A)·P(B):</strong> @Model.ProbInterseccionAB vs @Model.ProdProbAyB</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Poisson y 5. Normal con sus Gráficas -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>4. Distribución de Poisson (Demanda por Hora Real)</strong></div>
+                <div class="card-body">
+                    <p class="small text-muted">Ecuación: $P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}$</p>
+                    <p><strong>$\lambda$ estimada (ventas/hora):</strong> @Model.LambdaPoisson</p>
+                    <p><strong>$P(X = @Model.KPoisson)$:</strong> @Model.ProbPoissonExactaK (@((Model.ProbPoissonExactaK * 100).ToString("N2"))%)</p>
+                    <p><strong>$P(X \ge @Model.KMinPoisson)$:</strong> @Model.ProbPoissonMayorIgualKMin (@((Model.ProbPoissonMayorIgualKMin * 100).ToString("N2"))%)</p>
+                    <canvas id="graficaPoisson" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>5. Distribución Normal (Recaudación Diaria Real)</strong></div>
+                <div class="card-body">
+                    <p class="small text-muted">Ecuación: $Z = \frac{Y - \mu}{\sigma}$, $P_{90} \approx \mu + 1,28\,\sigma$</p>
+                    <p><strong>Días registrados:</strong> @Model.DiasConRecaudacion</p>
+                    <p><strong>$\mu$ / $\sigma$ reales:</strong> @Model.MuNormal.ToString("N2") Bs. / @Model.SigmaNormal.ToString("N2") Bs.</p>
+                    <p><strong>$P(Y &gt; @Model.ValorYSuperior)$:</strong> @Model.ProbNormalMayorYSup% (Z = @Model.ZSuperior)</p>
+                    <p><strong>$P(Y &lt; @Model.ValorYInferior)$:</strong> @Model.ProbNormalMenorYInf% (Z = @Model.ZInferior)</p>
+                    <p><strong>Percentil 90 ($P_{90}$):</strong> @Model.Percentil90Normal.ToString("N2") Bs.</p>
+                    <canvas id="graficaNormal" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const catLabels = @Html.Raw(JsonSerializer.Serialize(catLabels));
+    const catPct = @Html.Raw(JsonSerializer.Serialize(catPct));
+
+    const pagoLabels = @Html.Raw(JsonSerializer.Serialize(pagoLabels));
+    const pagoPct = @Html.Raw(JsonSerializer.Serialize(pagoPct));
+
+    const uniLabels = @Html.Raw(JsonSerializer.Serialize(uniLabels));
+    const uniFi = @Html.Raw(JsonSerializer.Serialize(uniFi));
+
+    const boxLabels = @Html.Raw(JsonSerializer.Serialize(boxLabels));
+    const boxValores = @Html.Raw(JsonSerializer.Serialize(boxValores));
+
+    const poissonLabels = @Html.Raw(JsonSerializer.Serialize(poissonLabels));
+    const poissonValores = @Html.Raw(JsonSerializer.Serialize(poissonValores));
+
+    const normalLabels = @Html.Raw(JsonSerializer.Serialize(normalLabels));
+    const normalValores = @Html.Raw(JsonSerializer.Serialize(normalValores));
+
+    new Chart(document.getElementById('graficaCategorias'), {
+        type: 'bar',
+        data: {
+            labels: catLabels,
+            datasets: [{ label: '% por Categoría', data: catPct }]
+        },
+        options: { indexAxis: 'y', responsive: true }
+    });
+
+    new Chart(document.getElementById('graficaPagos'), {
+        type: 'bar',
+        data: {
+            labels: pagoLabels,
+            datasets: [{ label: '% por Método de Pago', data: pagoPct }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('graficaUnidades'), {
+        type: 'bar',
+        data: {
+            labels: uniLabels,
+            datasets: [{ label: 'Frecuencia (fi)', data: uniFi }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('graficaCuartiles'), {
+        type: 'line',
+        data: {
+            labels: boxLabels,
+            datasets: [{ label: 'Monto (Bs.)', data: boxValores, tension: 0.2 }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('graficaPoisson'), {
+        type: 'bar',
+        data: {
+            labels: poissonLabels,
+            datasets: [{ label: 'P(X = k) en %', data: poissonValores }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('graficaNormal'), {
+        type: 'line',
+        data: {
+            labels: normalLabels,
+            datasets: [{ label: 'Densidad Normal', data: normalValores, pointRadius: 1, tension: 0.35 }]
+        },
+        options: { responsive: true }
+    });
+</script>
