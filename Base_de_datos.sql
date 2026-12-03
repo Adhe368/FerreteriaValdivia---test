@@ -129,6 +129,20 @@ CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Pago (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Usuarios (
+    `IdUsuario` int NOT NULL AUTO_INCREMENT,
+    `IdEmpleado` int NULL,
+    `NombreCompleto` varchar(100) NOT NULL,
+    `Username` varchar(100) NOT NULL,
+    `Activo` tinyint(1) NOT NULL DEFAULT 1,
+    `PasswordHash` varchar(255) NOT NULL,
+    PRIMARY KEY (`IdUsuario`),
+    UNIQUE KEY `IX_Usuarios_Username` (`Username`),
+    CONSTRAINT `FK_Usuarios_Empleado_IdEmpleado`
+        FOREIGN KEY (`IdEmpleado`) REFERENCES `Empleado` (`id_Empleado`)
+        ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO FerreteriaValdivia.__EFMigrationsHistory (`MigrationId`, `ProductVersion`)
 VALUES ('20261123173928_InitialMariaDb', '9.0.0');
 
