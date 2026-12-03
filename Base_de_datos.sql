@@ -1,10 +1,10 @@
-﻿CREATE DATABASE IF NOT EXISTS `FerreteriaValdivia`
+﻿CREATE DATABASE IF NOT EXISTS FerreteriaValdivia
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE `FerreteriaValdivia`;
+USE FerreteriaValdivia;
 
-CREATE TABLE IF NOT EXISTS `__EFMigrationsHistory` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.__EFMigrationsHistory (
     `MigrationId` varchar(150) NOT NULL,
     `ProductVersion` varchar(32) NOT NULL,
     PRIMARY KEY (`MigrationId`)
@@ -13,19 +13,19 @@ CREATE TABLE IF NOT EXISTS `__EFMigrationsHistory` (
 START TRANSACTION;
 
 -- 1. Catálogos base
-CREATE TABLE IF NOT EXISTS `Rol` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Rol (
     `id_Rol` int NOT NULL AUTO_INCREMENT,
     `Nombre_Rol` varchar(80) NOT NULL,
     PRIMARY KEY (`id_Rol`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Categoria` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Categoria (
     `id_Categoria` int NOT NULL AUTO_INCREMENT,
     `Nombre_categoria` varchar(100) NOT NULL,
     PRIMARY KEY (`id_Categoria`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Proveedor` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Proveedor (
     `id_Proveedor` int NOT NULL AUTO_INCREMENT,
     `Nombre` varchar(100) NOT NULL,
     `Telefono` varchar(20) NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS `Proveedor` (
     PRIMARY KEY (`id_Proveedor`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Cliente` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Cliente (
     `id_Cliente` int NOT NULL AUTO_INCREMENT,
     `Nombre` varchar(80) NOT NULL,
     `Telefono` varchar(20) NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `Cliente` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. Entidades dependientes de catálogos
-CREATE TABLE IF NOT EXISTS `Empleado` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Empleado (
     `id_Empleado` int NOT NULL AUTO_INCREMENT,
     `Nombre` varchar(80) NOT NULL,
     `Cargo` varchar(50) NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS `Empleado` (
         ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Caja` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Caja (
     `id_Caja` int NOT NULL AUTO_INCREMENT,
     `Fecha_Apertura` datetime(6) NOT NULL,
     `Monto_Inicial` decimal(18,2) NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS `Caja` (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Productos` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Productos (
     `CodigoProducto` varchar(50) NOT NULL,
     `Nombre_Producto` varchar(100) NOT NULL,
     `PrecioVenta` decimal(18,2) NOT NULL,
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `Productos` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. Flujo transaccional
-CREATE TABLE IF NOT EXISTS `Venta` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Venta (
     `id_Venta` int NOT NULL AUTO_INCREMENT,
     `Fecha` datetime(6) NOT NULL,
     `id_Cliente` int NOT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS `Venta` (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `DetalleVenta` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.DetalleVenta (
     `id_DetalleVenta` int NOT NULL AUTO_INCREMENT,
     `id_Venta` int NOT NULL,
     `id_Producto` varchar(50) NOT NULL,
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS `DetalleVenta` (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `Pago` (
+CREATE TABLE IF NOT EXISTS FerreteriaValdivia.Pago (
     `id_Pago` int NOT NULL AUTO_INCREMENT,
     `Monto` decimal(18,2) NOT NULL,
     `MetodoPago` varchar(50) NOT NULL,
@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS `Pago` (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT IGNORE INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+INSERT IGNORE INTO FerreteriaValdivia.__EFMigrationsHistory (`MigrationId`, `ProductVersion`)
 VALUES ('20261123173928_InitialMariaDb', '9.0.0');
 
 COMMIT;
