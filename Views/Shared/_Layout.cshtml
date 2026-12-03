@@ -10,14 +10,14 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom box-shadow mb-4">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">Ferretería Valdivia</a>
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">FerreteriaValdivia</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-light" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
@@ -53,6 +53,31 @@
                             <a class="nav-link text-light" asp-area="" asp-controller="Pagos" asp-action="Index">Pagos</a>
                         </li>
                     </ul>
+
+                    <ul class="navbar-nav align-items-sm-center gap-2 mt-2 mt-sm-0">
+                        @if (User?.Identity?.IsAuthenticated == true)
+                        {
+                            string nombreUsuario = User.FindFirst("NombreCompleto")?.Value ?? User.Identity.Name ?? "Usuario";
+                            string rolUsuario = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Sin rol";
+
+                            <li class="nav-item text-light small">
+                                <span>Sesión activa: <strong>@nombreUsuario</strong></span>
+                                <span class="badge bg-secondary ms-1">@rolUsuario</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-light" asp-area="" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
         </nav>
@@ -64,8 +89,8 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted mt-5 py-3 bg-dark text-light">
-        <div class="container text-center">
+    <footer class="border-top footer text-muted mt-4 py-3 bg-dark text-light">
+        <div class="container">
             &copy; 2026 - FerreteriaValdivia - <a class="text-decoration-none text-secondary" asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </div>
     </footer>

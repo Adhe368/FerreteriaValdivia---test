@@ -3,20 +3,25 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FerreteriaValdivia.Models
 {
-    [Table("Usuario")] // O el nombre exacto de tu tabla en MariaDB (ej. "Usuarios")
+    [Table("Usuarios")]
     public class Usuario
     {
         [Key]
-        [Column("id_Usuario")] // Ajusta si en tu BD es "IdUsuario" o "id_usuario"
         public int IdUsuario { get; set; }
+
+        [Column("IdEmpleado")]
+        public int? IdEmpleado { get; set; }
+
+        [NotMapped]
+        public Empleado? Empleado { get; set; }
 
         [Required]
         [StringLength(100)]
-        [Column("Nombre_Completo")]
+        [Column("NombreCompleto")]
         public string NombreCompleto { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(50)]
+        [StringLength(100)]
         [Column("Username")]
         public string Username { get; set; } = string.Empty;
 
@@ -25,21 +30,17 @@ namespace FerreteriaValdivia.Models
 
         [Required]
         [StringLength(255)]
-        [Column("Password_Hash")]
+        [Column("PasswordHash")]
         public string PasswordHash { get; set; } = string.Empty;
 
-        // Constructor vacío (obligatorio para Entity Framework Core)
-        public Usuario()
-        {
-        }
+        public Usuario() { }
 
-        // Constructor con parámetros
-        public Usuario(int idUsuario, string nombreCompleto, string username, string passwordHash, bool activo)
+        public Usuario(string nombreCompleto, string username, string passwordHash, int? idEmpleado = null, bool activo = true)
         {
-            IdUsuario = idUsuario;
             NombreCompleto = nombreCompleto;
             Username = username;
             PasswordHash = passwordHash;
+            IdEmpleado = idEmpleado;
             Activo = activo;
         }
     }
