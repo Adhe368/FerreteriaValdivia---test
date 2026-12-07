@@ -490,16 +490,7 @@ INSERT IGNORE INTO FerreteriaValdivia.`Pago` (`id_Pago`, `Monto`, `MetodoPago`, 
 (9, 52.00, 'Efectivo', '2026-12-03 12:06:00.000000', 9),
 (10, 95.00, 'QR', '2026-12-03 13:26:00.000000', 10);
 
-INSERT IGNORE INTO FerreteriaValdivia.`Usuarios` (`IdUsuario`, `IdEmpleado`, `NombreCompleto`, `Username`, `Activo`, `PasswordHash`) VALUES
-(1, 1, 'Rodrigo Silva', 'rodrigo.silva@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567890=='),
-(2, 2, 'Camila Torrez', 'camila.torrez@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567891=='),
-(3, 3, 'Mateo Quisbert', 'mateo.quisbert@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567892=='),
-(4, 4, 'Lucía Condori', 'lucia.condori@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567893=='),
-(5, 5, 'Sebastián Mamani', 'sebastian.mamani@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567894=='),
-(6, 6, 'Natalia Mendoza', 'natalia.mendoza@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567895=='),
-(7, 7, 'Bruno Huanca', 'bruno.huanca@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567896=='),
-(8, 8, 'Andrea Choque', 'andrea.choque@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567897=='),
-(9, 9, 'Gabriel Vargas', 'gabriel.vargas@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567898=='),
-(10, 10, 'Daniela Pinto', 'daniela.pinto@ferreteria.com', 1, 'AQAAAAIAAYagAAAAEHashInicialDemo1234567899==');
+
+
 
 COMMIT;
