@@ -7,7 +7,6 @@ namespace FerreteriaValdivia.Data
     {
         public AplicationDbContext(DbContextOptions<AplicationDbContext> options) : base(options) { }
 
-        // Definición única y limpia de los DbSet en plural
         public DbSet<Rol> Roles { get; set; }
         public DbSet<Categoria> Categorias { get; set; }
         public DbSet<Proveedor> Proveedores { get; set; }
@@ -24,34 +23,32 @@ namespace FerreteriaValdivia.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Mapeo exacto de los nombres de las tablas en la base de datos
             modelBuilder.Entity<Rol>(entity =>
             {
-                entity.ToTable("Rol");
+                entity.ToTable("rol");
                 entity.Ignore(r => r.Usuarios);
             });
 
-            modelBuilder.Entity<Categoria>().ToTable("Categoria");
-            modelBuilder.Entity<Proveedor>().ToTable("Proveedor");
-            modelBuilder.Entity<Cliente>().ToTable("Cliente");
-            modelBuilder.Entity<Empleado>().ToTable("Empleado");
-            modelBuilder.Entity<Caja>().ToTable("Caja");
-            modelBuilder.Entity<Venta>().ToTable("Venta");
-            modelBuilder.Entity<DetalleVenta>().ToTable("DetalleVenta");
-            modelBuilder.Entity<Pago>().ToTable("Pago");
+            modelBuilder.Entity<Categoria>().ToTable("categoria");
+            modelBuilder.Entity<Proveedor>().ToTable("proveedor");
+            modelBuilder.Entity<Cliente>().ToTable("cliente");
+            modelBuilder.Entity<Empleado>().ToTable("empleado");
+            modelBuilder.Entity<Caja>().ToTable("caja");
+            modelBuilder.Entity<Venta>().ToTable("venta");
+            modelBuilder.Entity<DetalleVenta>().ToTable("detalleventa");
+            modelBuilder.Entity<Pago>().ToTable("pago");
 
             modelBuilder.Entity<Usuario>(entity =>
             {
-                entity.ToTable("Usuarios");
+                entity.ToTable("usuarios");
                 entity.Ignore(u => u.Empleado);
                 entity.Ignore("RolId_Rol");
                 entity.Ignore("Rol_Id");
             });
 
-            // Configuración específica para Producto
             modelBuilder.Entity<Producto>(entity =>
             {
-                entity.ToTable("Productos");
+                entity.ToTable("productos");
                 entity.HasKey(e => e.CodigoProducto);
                 entity.Property(e => e.CodigoProducto).HasColumnName("CodigoProducto");
                 entity.Property(e => e.Nombre).HasColumnName("Nombre_Producto");
